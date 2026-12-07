@@ -1,0 +1,35 @@
+
+# Environnements Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Git
+.git/
+
+# Secrets
+.env
+.env.*
+
+# MLflow et modeles locaux
+mlruns/
+mlartifacts/
+mlflow.db
+models/
+artifacts/
+
+# Logs de production
+monitoring/prediction_logs.csv
+
+# Fichiers temporaires
+*.log
+.DS_Store
+# Bases de donnees locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs de predictions
+monitoring/prediction_logs*.csv

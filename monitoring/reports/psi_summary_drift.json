@@ -1,0 +1,12 @@
+{
+    "model": "CreditRiskXGBoost",
+    "model_version": "2",
+    "reference_samples": 800,
+    "production_samples": 100,
+    "features_monitored": 61,
+    "stable_features": 23,
+    "moderate_drift_features": 23,
+    "significant_drift_features": 15,
+    "mean_psi": 0.47366108629132025,
+    "max_psi": 12.21704099665995
+}
