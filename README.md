@@ -1,212 +1,150 @@
-\# Credit Risk XAI – MLOps Pipeline
-
-
+# Credit Risk XAI – MLOps Pipeline
 
 An end-to-end MLOps project for explainable credit default risk prediction using Machine Learning, SHAP, MLflow, FastAPI, Docker and data drift monitoring.
 
+[![CI Pipeline](https://github.com/HAFSA-ZH/credit-risk-xai-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/HAFSA-ZH/credit-risk-xai-mlops/actions/workflows/ci.yml)
 
-
-\## Project Overview
-
-
+## Project Overview
 
 This project develops a machine learning pipeline to predict credit default risk using the UCI German Credit dataset.
 
-
-
 The objective is not only to produce predictions, but also to explain model decisions and monitor changes in data and explanations over time.
 
+## Architecture
 
+- **Data:** UCI German Credit Dataset
+- **Preprocessing:** Pandas, Scikit-learn
+- **Models:** XGBoost and LightGBM
+- **Hyperparameter optimization:** Optuna
+- **Experiment tracking and model registry:** MLflow
+- **Explainability:** SHAP
+- **API:** FastAPI
+- **Monitoring:** Population Stability Index (PSI)
+- **Containerization:** Docker
+- **Testing:** Pytest
+- **CI:** GitHub Actions
 
-\## Architecture
+## Main Features
 
+- Data cleaning and exploratory analysis
+- Model comparison and hyperparameter tuning
+- Experiment tracking and model versioning with MLflow
+- Global and local explanations using SHAP
+- REST API returning predictions and the three most influential SHAP factors
+- Prediction logging
+- Data drift monitoring using PSI
+- Dockerized API deployment
+- Automated tests and continuous integration
 
+## Model Explainability – SHAP
 
-\- \*\*Data:\*\* UCI German Credit Dataset
+SHAP is used to understand how the model produces its predictions.
 
-\- \*\*Preprocessing:\*\* Pandas, Scikit-learn
+### Global explanation
 
-\- \*\*Models:\*\* XGBoost and LightGBM
+The global importance plot shows which features have the greatest influence on the model across the evaluated dataset.
 
-\- \*\*Hyperparameter optimization:\*\* Optuna
+![SHAP Global Feature Importance](reports/final_xgboost/figures/shap_global_bar.png)
 
-\- \*\*Experiment tracking and model registry:\*\* MLflow
+### SHAP summary
 
-\- \*\*Explainability:\*\* SHAP
+The summary plot shows how feature values influence model predictions and the direction of their impact.
 
-\- \*\*API:\*\* FastAPI
+![SHAP Summary Plot](reports/final_xgboost/figures/shap_beeswarm.png)
 
-\- \*\*Monitoring:\*\* Population Stability Index (PSI) applied to feature and explanation distributions
+### Local explanation
 
-\- \*\*Containerization:\*\* Docker
+The waterfall plot explains the contribution of individual features to one specific prediction.
 
-\- \*\*Testing:\*\* Pytest
+![SHAP Local Waterfall](reports/final_xgboost/figures/shap_local_waterfall.png)
 
-\- \*\*CI:\*\* GitHub Actions
+## Drift Monitoring – PSI
 
+The Population Stability Index (PSI) is used to compare reference and observed feature distributions.
 
+The monitoring pipeline generates reports to identify potential changes in the input data.
 
-\## Main Features
+### Drift visualization
 
+![PSI Drift Monitoring](monitoring/reports/psi_top_features_drift.png)
 
+A detected drift is a monitoring signal. It does not, by itself, prove that model accuracy has decreased. Further evaluation using labeled data is necessary.
 
-\- Data cleaning and exploratory analysis
-
-\- Model comparison and hyperparameter tuning
-
-\- Experiment tracking and model versioning with MLflow
-
-\- Global and local explanations using SHAP
-
-\- REST API returning predictions and the three most influential SHAP factors
-
-\- Prediction logging
-
-\- Data and explanation drift monitoring using PSI
-
-\- Dockerized API deployment
-
-\- Automated tests
-
-
-
-\## API Endpoints
-
-
+## API Endpoints
 
 | Method | Endpoint | Description |
-
 |---|---|---|
-
 | GET | `/` | API welcome |
-
 | GET | `/health` | Health check |
-
 | GET | `/model-info` | Model information |
-
 | GET | `/sample` | Example input |
-
 | POST | `/predict` | Predict credit default risk and explain the result |
 
+Interactive documentation: `http://localhost:8000/docs`
 
-
-Interactive documentation: `/docs`
-
-
-
-\## Run with Docker
-
-
+## Run with Docker
 
 Build the image:
 
-
-
 ```bash
-
 docker build -t credit-risk-xai-api:1.0 .
-
 ```
-
-
 
 Run the API (requires a reachable MLflow tracking server and registered model):
 
-
-
 ```bash
-
-docker run -d --name credit-risk-xai-api \\
-
-&#x20; -p 8000:8000 \\
-
-&#x20; -e MLFLOW\_TRACKING\_URI=http://host.docker.internal:5000 \\
-
-&#x20; -e MODEL\_VERSION=4 \\
-
-&#x20; -v ./monitoring:/app/monitoring \\
-
-&#x20; credit-risk-xai-api:1.0
-
+docker run -d --name credit-risk-xai-api \
+  -p 8000:8000 \
+  -e MLFLOW_TRACKING_URI=http://host.docker.internal:5000 \
+  -e MODEL_VERSION=4 \
+  -v ./monitoring:/app/monitoring \
+  credit-risk-xai-api:1.0
 ```
-
-
 
 Open `http://localhost:8000/docs`.
 
-
-
-\## Run Tests
-
-
+## Run Tests
 
 ```bash
-
 python -m pytest -v
-
 ```
-
-
 
 The API integration tests require the configured MLflow server and registered model.
 
+## Continuous Integration – GitHub Actions
 
+The GitHub Actions workflow automatically:
 
-\## Monitoring
+- Checks out the repository.
+- Installs Python and test dependencies.
+- Runs PSI unit tests.
+- Checks Python syntax.
+- Builds the Docker image.
 
+The workflow runs on pushes and pull requests targeting the `main` or `master` branches.
 
-
-The project logs prediction inputs and SHAP values. PSI reports compare reference and production distributions to identify potential drift.
-
-
-
-A detected drift is a monitoring signal; it does not by itself prove a decrease in model accuracy.
-
-
-
-\## Project Structure
-
-
+## Project Structure
 
 ```text
-
 credit-risk-xai-mlops/
-
 ├── app.py
-
 ├── Dockerfile
-
 ├── requirements.txt
-
 ├── requirements-docker.txt
-
 ├── data/
-
 ├── monitoring/
-
-│   ├── calculate\_psi.py
-
-│   ├── psi\_utils.py
-
+│   ├── calculate_psi.py
+│   ├── psi_utils.py
 │   └── reports/
-
 ├── reports/
-
+│   └── final_xgboost/
+│       └── figures/
 ├── tests/
-
 └── .github/
-
-&#x20;   └── workflows/
-
-&#x20;       └── ci.yml
-
+    └── workflows/
+        └── ci.yml
 ```
 
+## Important Note
 
-
-\## Important Note
-
-
-
-This project is an academic demonstration and is not intended for real-world credit approval decisions without further validation, calibration, fairness assessment and governance.
-
+This project is an academic demonstration and is not intended for real-world credit approval decisions without further validation, probability calibration, fairness assessment and governance.
